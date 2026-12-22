@@ -1,0 +1,8 @@
+[pome]
+name = "github.com/nyanziba/emela-pointcloud"
+version = "0.1.0"
+emela = "0.29.2"
+module = "PointCloud"
+
+[build]
+target = "native"

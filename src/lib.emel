@@ -1,0 +1,381 @@
+import Std.Array.{Array}
+import Std.Bytes.{Bytes}
+## Point cloud kernels in pure Emela.
+##
+## Points are stored as a flat Array[Point]. The kernels here are transport
+## independent so they can run on a decoded PointCloud2, on a fixed-size
+## zero-copy buffer, or on synthetic input.
+
+pub type Point(x: Float, y: Float, z: Float) derive Eq, Show
+
+pub type Bounds(min: Point, max: Point) derive Show
+
+## Squared Euclidean distance (avoids needing sqrt in Float).
+pub fn dist2(a: Point, b: Point) -> Float {
+  dx = a.x - b.x
+  dy = a.y - b.y
+  dz = a.z - b.z
+  dx * dx + dy * dy + dz * dz
+}
+
+pub fn centroid(points: Array[Point]) -> Option[Point] {
+  n = Array.size(points)
+  if n == 0 {
+    None
+  } else {
+    sum = Array.fold(points, Point(x: 0.0, y: 0.0, z: 0.0), |acc, p| {
+      Point(x: acc.x + p.x, y: acc.y + p.y, z: acc.z + p.z)
+    })
+    f = Float.from_int(n)
+    Some(Point(x: sum.x / f, y: sum.y / f, z: sum.z / f))
+  }
+}
+
+pub fn bounds(points: Array[Point]) -> Option[Bounds] {
+  Array.get(points, 0) match {
+    None -> None
+    Some(first) -> Some(Array.fold(points, Bounds(min: first, max: first), |acc, p| {
+      Bounds(
+        min: Point(x: Float.min(acc.min.x, p.x), y: Float.min(acc.min.y, p.y), z: Float.min(acc.min.z, p.z)),
+        max: Point(x: Float.max(acc.max.x, p.x), y: Float.max(acc.max.y, p.y), z: Float.max(acc.max.z, p.z)),
+      )
+    }))
+  }
+}
+
+fn in_box(p: Point, lo: Point, hi: Point) -> Bool {
+  p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y && p.z >= lo.z && p.z <= hi.z
+}
+
+## Crop to an axis-aligned box (inclusive).
+pub fn range_filter(points: Array[Point], lo: Point, hi: Point) -> Array[Point] {
+  Array.to_list(points) |> List.filter(|p| in_box(p, lo, hi)) |> Array.from_list
+}
+
+## Crop to points within radius^2 of center.
+pub fn radius_filter(points: Array[Point], center: Point, radius2: Float) -> Array[Point] {
+  Array.to_list(points) |> List.filter(|p| dist2(p, center) <= radius2) |> Array.from_list
+}
+
+type Voxel(ix: Int, iy: Int, iz: Int, x: Float, y: Float, z: Float)
+
+type VoxelAcc(
+  done: List[Point],
+  has: Bool,
+  ix: Int,
+  iy: Int,
+  iz: Int,
+  sx: Float,
+  sy: Float,
+  sz: Float,
+  count: Int,
+)
+
+fn voxel_of(p: Point, inv: Float) -> Voxel {
+  Voxel(
+    ix: Float.floor(p.x * inv),
+    iy: Float.floor(p.y * inv),
+    iz: Float.floor(p.z * inv),
+    x: p.x,
+    y: p.y,
+    z: p.z,
+  )
+}
+
+fn cmp_voxel(a: Voxel, b: Voxel) -> Ordering {
+  if a.ix < b.ix {
+    Less
+  } else if a.ix > b.ix {
+    Greater
+  } else if a.iy < b.iy {
+    Less
+  } else if a.iy > b.iy {
+    Greater
+  } else if a.iz < b.iz {
+    Less
+  } else if a.iz > b.iz {
+    Greater
+  } else {
+    Equal
+  }
+}
+
+fn finish_voxel(acc: VoxelAcc) -> List[Point] {
+  if acc.has {
+    n = Float.from_int(acc.count)
+    c = Point(x: acc.sx / n, y: acc.sy / n, z: acc.sz / n)
+    [c, ..acc.done]
+  } else {
+    acc.done
+  }
+}
+
+## Voxel-grid downsampling: each occupied voxel becomes the centroid of the
+## points that fell into it. Points are sorted by voxel index, then grouped.
+pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point] {
+  if voxel_size <= 0.0 || Array.is_empty(points) {
+    points
+  } else {
+    inv = 1.0 / voxel_size
+    voxels = Array.map(points, |p| voxel_of(p, inv))
+    sorted = Array.sort_by(voxels, cmp_voxel)
+    init = VoxelAcc(
+      done: [],
+      has: False,
+      ix: 0,
+      iy: 0,
+      iz: 0,
+      sx: 0.0,
+      sy: 0.0,
+      sz: 0.0,
+      count: 0,
+    )
+    acc = Array.fold(sorted, init, |a, v| {
+      if a.has && a.ix == v.ix && a.iy == v.iy && a.iz == v.iz {
+        VoxelAcc(
+          done: a.done,
+          has: True,
+          ix: a.ix,
+          iy: a.iy,
+          iz: a.iz,
+          sx: a.sx + v.x,
+          sy: a.sy + v.y,
+          sz: a.sz + v.z,
+          count: a.count + 1,
+        )
+      } else {
+        VoxelAcc(
+          done: finish_voxel(a),
+          has: True,
+          ix: v.ix,
+          iy: v.iy,
+          iz: v.iz,
+          sx: v.x,
+          sy: v.y,
+          sz: v.z,
+          count: 1,
+        )
+      }
+    })
+    Array.from_list(List.reverse(finish_voxel(acc)))
+  }
+}
+
+## Brute-force nearest neighbour; returns (index, squared distance).
+pub fn nearest_neighbor(points: Array[Point], q: Point) -> Option[(Int, Float)] {
+  Array.fold(
+    List.range(0, Array.size(points)) |> Array.from_list,
+    None,
+    |best, i| {
+      Array.get(points, i) match {
+        None -> best
+        Some(p) -> {
+          d = dist2(p, q)
+          best match {
+            None -> Some((i, d))
+            Some(pair) -> {
+              (bi, bd) = pair
+              if d < bd { Some((i, d)) } else { Some((bi, bd)) }
+            }
+          }
+        }
+      }
+    },
+  )
+}
+
+## Deterministic synthetic cloud (LCG + 32-bit wrapping arithmetic, like Int).
+pub fn make_cloud(n: Int, seed: Int) -> Array[Point] {
+  base = Array.repeat(Point(x: 0.0, y: 0.0, z: 0.0), n)
+  fill(base, 0, n, seed)
+}
+
+fn fill(points: Array[Point], i: Int, n: Int, state: Int) -> Array[Point] {
+  if i >= n {
+    points
+  } else {
+    (p, s) = next_point(state)
+    points2 = Array.set(points, i, p)
+    fill(points2, i + 1, n, s)
+  }
+}
+
+fn next_point(state: Int) -> (Point, Int) {
+  (x, s1) = next_coord(state)
+  (y, s2) = next_coord(s1)
+  (z, s3) = next_coord(s2)
+  (Point(x: x, y: y, z: z), s3)
+}
+
+fn next_coord(state: Int) -> (Float, Int) {
+  s = state * 1664525 + 1013904223
+  r = Int.abs(s % 1000001)
+  (Float.from_int(r) / 100000.0 - 5.0, s)
+}
+
+## Cheap checksum for comparing implementations.
+pub fn checksum(points: Array[Point]) -> Float {
+  Array.fold(points, 0.0, |acc, p| acc + p.x * 0.5 + p.y * 0.25 + p.z * 0.125)
+}
+
+## Bounded dense voxel grid: O(n + cells).  The grid covers
+## [origin, origin + (nx,ny,nz)*voxel_size) and ignores points outside it.
+## Emits centroids in (ix, iy, iz) order.
+fn grid_index(p: Point, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Int {
+  ix = Float.floor((p.x - origin.x) / vs)
+  iy = Float.floor((p.y - origin.y) / vs)
+  iz = Float.floor((p.z - origin.z) / vs)
+  if ix < 0 || ix >= nx || iy < 0 || iy >= ny || iz < 0 || iz >= nz {
+    -1
+  } else {
+    (ix * ny + iy) * nz + iz
+  }
+}
+
+fn acc_float(
+  points: Array[Point],
+  cells: Int,
+  origin: Point,
+  vs: Float,
+  nx: Int,
+  ny: Int,
+  nz: Int,
+  f: fn(Point) -> Float,
+) -> Array[Float] {
+  Array.fold(points, Array.repeat(0.0, cells), |acc, p| {
+    idx = grid_index(p, origin, vs, nx, ny, nz)
+    if idx < 0 {
+      acc
+    } else {
+      cur = Array.get(acc, idx) |> Option.or(0.0)
+      Array.set(acc, idx, cur + f(p))
+    }
+  })
+}
+
+fn acc_count(points: Array[Point], cells: Int, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Array[Int] {
+  Array.fold(points, Array.repeat(0, cells), |acc, p| {
+    idx = grid_index(p, origin, vs, nx, ny, nz)
+    if idx < 0 {
+      acc
+    } else {
+      cur = Array.get(acc, idx) |> Option.or(0)
+      Array.set(acc, idx, cur + 1)
+    }
+  })
+}
+
+fn emit_grid(
+  i: Int,
+  cells: Int,
+  vs: Float,
+  origin: Point,
+  ny: Int,
+  nz: Int,
+  sx: Array[Float],
+  sy: Array[Float],
+  sz: Array[Float],
+  cnt: Array[Int],
+  acc: List[Point],
+) -> List[Point] {
+  if i >= cells {
+    List.reverse(acc)
+  } else {
+    c = Array.get(cnt, i) |> Option.or(0)
+    if c == 0 {
+      emit_grid(i + 1, cells, vs, origin, ny, nz, sx, sy, sz, cnt, acc)
+    } else {
+      f = Float.from_int(c)
+      ax = Array.get(sx, i) |> Option.or(0.0)
+      ay = Array.get(sy, i) |> Option.or(0.0)
+      az = Array.get(sz, i) |> Option.or(0.0)
+      ix = i / (ny * nz)
+      rem = i % (ny * nz)
+      iy = rem / nz
+      iz = rem % nz
+      _ = ix
+      _ = iy
+      _ = iz
+      q = Point(x: ax / f, y: ay / f, z: az / f)
+      emit_grid(i + 1, cells, vs, origin, ny, nz, sx, sy, sz, cnt, [q, ..acc])
+    }
+  }
+}
+
+pub fn voxel_grid_downsample(
+  points: Array[Point],
+  origin: Point,
+  nx: Int,
+  ny: Int,
+  nz: Int,
+  voxel_size: Float,
+) -> Array[Point] {
+  if voxel_size <= 0.0 || nx <= 0 || ny <= 0 || nz <= 0 {
+    Array.repeat(Point(x: 0.0, y: 0.0, z: 0.0), 0)
+  } else {
+    cells = nx * ny * nz
+    inside = Array.to_list(points) |> List.filter(|p| grid_index(p, origin, voxel_size, nx, ny, nz) >= 0) |> Array.from_list
+    sx = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.x)
+    sy = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.y)
+    sz = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.z)
+    cnt = acc_count(inside, cells, origin, voxel_size, nx, ny, nz)
+    Array.from_list(emit_grid(0, cells, voxel_size, origin, ny, nz, sx, sy, sz, cnt, []))
+  }
+}
+
+
+# ---------------------------------------------------------------------------
+# Native hot kernels.
+#
+# The pure functions above are the reference implementation (all targets).
+# For throughput, use the Kernels effect with the NativeKernels handler: it
+# calls the C kernels in pc_kernel.c (native target only).
+#
+# Packed layout used by the native kernels:
+#   n points, each three little-endian IEEE-754 doubles (x, y, z), AoS,
+#   24 bytes per point. Input Bytes are borrowed; output Bytes are copied
+#   once by the runtime when returned from C.
+
+pub effect Kernels {
+  ## Generate n deterministic points and return them packed as double x,y,z.
+  fn make_cloud(n: Int, seed: Int) -> Bytes
+
+  ## Keep points inside [lo, hi]^3, then run a dense voxel grid with the given
+  ## origin and nx*ny*nz cells. Returns centroids packed as double x,y,z in
+  ## (ix, iy, iz) order.
+  fn voxel_grid(
+    pts: Bytes,
+    lo: Float,
+    hi: Float,
+    origin: Float,
+    nx: Int,
+    ny: Int,
+    nz: Int,
+    voxel: Float,
+  ) -> Bytes
+}
+
+@external(c, "./pc_kernel.c", "pc_make_cloud")
+fn c_make_cloud(n: Int, seed: Int) -> Bytes uses {}
+
+@external(c, "./pc_kernel.c", "pc_voxel_grid")
+fn c_voxel_grid(
+  pts: Bytes,
+  lo: Float,
+  hi: Float,
+  origin: Float,
+  nx: Int,
+  ny: Int,
+  nz: Int,
+  voxel: Float,
+) -> Bytes uses {}
+
+pub handler NativeKernels: Kernels {
+  fn make_cloud(n, seed) {
+    c_make_cloud(n, seed)
+  }
+
+  fn voxel_grid(pts, lo, hi, origin, nx, ny, nz, voxel) {
+    c_voxel_grid(pts, lo, hi, origin, nx, ny, nz, voxel)
+  }
+}

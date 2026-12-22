@@ -1,0 +1,113 @@
+import Std.Array.{Array}
+import Lib.{
+  Point,
+  dist2,
+  centroid,
+  bounds,
+  range_filter,
+  radius_filter,
+  voxel_downsample,
+  voxel_grid_downsample,
+  nearest_neighbor,
+  make_cloud,
+}
+
+@test
+fn distance_is_squared() {
+  a = Point(x: 0.0, y: 0.0, z: 0.0)
+  b = Point(x: 3.0, y: 4.0, z: 0.0)
+  assert dist2(a, b) == 25.0
+}
+
+@test
+fn centroid_of_square() {
+  pts = Array.from_list([
+    Point(x: 0.0, y: 0.0, z: 0.0),
+    Point(x: 2.0, y: 0.0, z: 0.0),
+    Point(x: 2.0, y: 2.0, z: 0.0),
+    Point(x: 0.0, y: 2.0, z: 0.0),
+  ])
+  centroid(pts) match {
+    None -> assert False
+    Some(c) -> {
+      assert c.x == 1.0
+      assert c.y == 1.0
+      assert c.z == 0.0
+    }
+  }
+}
+
+@test
+fn bounds_and_filters() {
+  pts = Array.from_list([
+    Point(x: -1.0, y: 0.0, z: 0.0),
+    Point(x: 0.0, y: 0.5, z: 0.0),
+    Point(x: 2.0, y: 0.0, z: 0.0),
+    Point(x: 0.0, y: 0.0, z: 3.0),
+  ])
+  bounds(pts) match {
+    None -> assert False
+    Some(b) -> {
+      assert b.min.x == -1.0
+      assert b.max.z == 3.0
+    }
+  }
+  box = range_filter(pts, Point(x: -0.5, y: -0.5, z: -0.5), Point(x: 0.5, y: 0.6, z: 0.5))
+  assert Array.size(box) == 1
+  near = radius_filter(pts, Point(x: 0.0, y: 0.0, z: 0.0), 0.5)
+  assert Array.size(near) == 1
+}
+
+@test
+fn voxel_downsample_groups_by_cell() {
+  pts = Array.from_list([
+    Point(x: 0.05, y: 0.05, z: 0.05),
+    Point(x: 0.15, y: 0.05, z: 0.05),
+    Point(x: 1.05, y: 1.05, z: 1.05),
+  ])
+  down = voxel_downsample(pts, 0.5)
+  assert Array.size(down) == 2
+  first = Array.get(down, 0) match {
+    None -> Point(x: 0.0, y: 0.0, z: 0.0)
+    Some(p) -> p
+  }
+  assert first.x == 0.1
+  assert first.y == 0.05
+  assert first.z == 0.05
+}
+
+@test
+fn dense_grid_matches_sort_voxel() {
+  pts = make_cloud(2000, 7)
+  lo = Point(x: -5.0, y: -5.0, z: -5.0)
+  inside = range_filter(pts, lo, Point(x: 5.0, y: 5.0, z: 5.0))
+  a = voxel_downsample(inside, 0.5)
+  b = voxel_grid_downsample(inside, lo, 21, 21, 21, 0.5)
+  assert Array.size(a) == Array.size(b)
+  assert Array.get(a, 0) == Array.get(b, 0)
+}
+
+@test
+fn nearest_neighbor_finds_closest() {
+  pts = Array.from_list([
+    Point(x: 0.0, y: 0.0, z: 0.0),
+    Point(x: 1.0, y: 0.0, z: 0.0),
+    Point(x: 5.0, y: 5.0, z: 5.0),
+  ])
+  nearest_neighbor(pts, Point(x: 0.9, y: 0.0, z: 0.0)) match {
+    None -> assert False
+    Some(pair) -> {
+      (i, d2) = pair
+      assert i == 1
+      assert d2 < 0.02
+    }
+  }
+}
+
+@test
+fn synthetic_cloud_is_deterministic() {
+  a = make_cloud(10, 12345)
+  b = make_cloud(10, 12345)
+  assert Array.get(a, 0) == Array.get(b, 0)
+  assert Array.get(a, 9) == Array.get(b, 9)
+}

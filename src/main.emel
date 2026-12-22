@@ -1,0 +1,48 @@
+import Std.Array.{Array}
+import Std.Clock.{Clock}
+import Std.Instant
+import Std.Process.{Process, Args}
+import Std.Bytes.{Bytes}
+import Lib.{Point, bounds, range_filter, voxel_downsample, voxel_grid_downsample, nearest_neighbor, make_cloud, checksum, Kernels, NativeKernels}
+
+fn main() {
+  args <- Args
+  with Process {
+    clock <- Clock
+    n = (args.get(0) |> Option.or("200000") |> Int.parse) escape { ParseError(..) -> 200000 }
+    seed = (args.get(1) |> Option.or("12345") |> Int.parse) escape { ParseError(..) -> 12345 }
+    vs = (args.get(2) |> Option.or("0.25") |> Float.parse) escape { ParseError(..) -> 0.25 }
+    t0 = Instant.to_unix_milliseconds(clock.now())
+    cloud = make_cloud(n, seed)
+    t1 = Instant.to_unix_milliseconds(clock.now())
+    b = bounds(cloud)
+    _ = dbg(b)
+    lo = Point(x: -4.0, y: -4.0, z: -4.0)
+    hi = Point(x: 4.0, y: 4.0, z: 4.0)
+    cropped = range_filter(cloud, lo, hi)
+    t2 = Instant.to_unix_milliseconds(clock.now())
+    down = voxel_downsample(cropped, vs)
+    t3 = Instant.to_unix_milliseconds(clock.now())
+    grid = voxel_grid_downsample(cropped, lo, 33, 33, 33, 0.25)
+    t4 = Instant.to_unix_milliseconds(clock.now())
+    q = Point(x: 0.123, y: -0.456, z: 0.789)
+    nn = nearest_neighbor(cloud, q)
+    t5 = Instant.to_unix_milliseconds(clock.now())
+    dbg("points=#{n} cropped=#{Array.size(cropped)} down=#{Array.size(down)} grid=#{Array.size(grid)}")
+    dbg("make_ms=#{t1 - t0} crop_ms=#{t2 - t1} voxel_ms=#{t3 - t2} grid_ms=#{t4 - t3} nn_ms=#{t5 - t4} total_ms=#{t5 - t0}")
+    dbg("down_checksum=#{Float.to_string(checksum(down))}")
+    dbg("grid_checksum=#{Float.to_string(checksum(grid))}")
+    _ = dbg(nn)
+    t5 = Instant.to_unix_milliseconds(clock.now())
+    with NativeKernels {
+      kernels <- Kernels
+      cb = kernels.make_cloud(n, seed)
+      t6 = Instant.to_unix_milliseconds(clock.now())
+      co = kernels.voxel_grid(cb, -4.0, 4.0, -4.0, 33, 33, 33, 0.25)
+      t7 = Instant.to_unix_milliseconds(clock.now())
+      c_count = Bytes.size(co) / 24
+      dbg("c_make_ms=#{t6 - t5} c_voxel_ms=#{t7 - t6} c_down=#{c_count}")
+    }
+    ()
+  }
+}
