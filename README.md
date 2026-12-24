@@ -82,6 +82,8 @@ emela build . --target native
 
 ## Notes and measurements
 
+See [`docs/pure-and-native.md`](docs/pure-and-native.md) (Japanese) for how a call runs in pure Emela or in C.
+
 See `NOTES.md` for zero-copy / real-time findings, the C-vs-Emela benchmark,
 and open questions (float32/PointCloud2 layout, loan/view integration, k-d
 tree / ICP).
