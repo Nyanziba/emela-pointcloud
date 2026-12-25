@@ -171,6 +171,7 @@ pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point]
 }
 
 ## Brute-force nearest neighbour; returns (index, squared distance).
+## Skips a point whose distance is NaN. None if no point is left.
 pub fn nearest_neighbor(points: Array[Point], q: Point) -> Option[(Int, Float)] {
   Array.fold(
     List.range(0, Array.size(points)) |> Array.from_list,
@@ -181,7 +182,7 @@ pub fn nearest_neighbor(points: Array[Point], q: Point) -> Option[(Int, Float)] 
         Some(p) -> {
           d = dist2(p, q)
           best match {
-            None -> Some((i, d))
+            None -> if Float.is_nan(d) { None } else { Some((i, d)) }
             Some(pair) -> {
               (bi, bd) = pair
               if d < bd { Some((i, d)) } else { Some((bi, bd)) }

@@ -141,6 +141,19 @@ fn nearest_neighbor_finds_closest() {
 }
 
 @test
+fn nearest_neighbor_skips_points_that_are_not_a_number() {
+  infinity = 1.0 / 0.0
+  bad = Point(x: infinity - infinity, y: 0.0, z: 0.0)
+  near = Point(x: 1.0, y: 0.0, z: 0.0)
+  far = Point(x: 2.0, y: 0.0, z: 0.0)
+  q = Point(x: 0.0, y: 0.0, z: 0.0)
+  assert nearest_neighbor(Array.from_list([bad, far, near]), q) == Some((2, 1.0))
+  assert nearest_neighbor(Array.from_list([far, bad, near, bad]), q) == Some((2, 1.0))
+  assert nearest_neighbor(Array.from_list([bad, bad]), q) == None
+  assert nearest_neighbor(Array.from_list([far, near]), bad) == None
+}
+
+@test
 fn synthetic_cloud_is_deterministic() {
   a = make_cloud(10, 12345)
   b = make_cloud(10, 12345)

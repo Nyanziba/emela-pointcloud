@@ -24,7 +24,7 @@ docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	lcg_next	3:3b
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	-	-	23645cee0fbd7f67
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	-	-	c924924d80982316
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	native-test/test/native_test.emel	-	40:5d35a8bf278c605248ec63
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	ref.cpp	-	123:cbe50a582d4f7dc2bfb575
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
@@ -44,7 +44,7 @@ docs/pure-and-native.md	同じ結果になることを、何が確かめてい�
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	140:f07031162b0a7b889204a1
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	152:f070315fd9c32ddda135b8
 docs/pure-and-native.md	点群の渡り方	-	-	e3e1f2530dfca4cd
 docs/pure-and-native.md	点群の渡り方	Pome.toml	emela	1:dbc7521c1011088aae1799
 docs/pure-and-native.md	点群の渡り方	native-test/src/lib.emel	unpack	8:6dd8d1ff08514043ced6d6
