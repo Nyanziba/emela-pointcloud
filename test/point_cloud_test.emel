@@ -88,6 +88,22 @@ fn dense_grid_matches_sort_voxel() {
 }
 
 @test
+fn dense_grid_ignores_points_outside() {
+  origin = Point(x: 0.0, y: 0.0, z: 0.0)
+  good = Point(x: 0.5, y: 0.5, z: 0.5)
+  infinity = 1.0 / 0.0
+  [-0.5, 2.0, 3000000000.0, infinity, -infinity, infinity - infinity].each(|bad| {
+    pts = Array.from_list([
+      good,
+      Point(x: bad, y: 0.5, z: 0.5),
+      Point(x: 0.5, y: bad, z: 0.5),
+      Point(x: 0.5, y: 0.5, z: bad),
+    ])
+    assert voxel_grid_downsample(pts, origin, 2, 2, 2, 1.0) == Array.from_list([good])
+  })
+}
+
+@test
 fn nearest_neighbor_finds_closest() {
   pts = Array.from_list([
     Point(x: 0.0, y: 0.0, z: 0.0),

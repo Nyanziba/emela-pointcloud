@@ -1,0 +1,17 @@
+# Tests that call the C kernels. They are apart from `test/`, which also runs on js and wasm.
+[pome]
+name = "github.com/nyanziba/emela-pointcloud/native-test"
+version = "0.1.0"
+emela = "0.29.2"
+
+[build]
+target = "native"
+
+[dependencies]
+"github.com/nyanziba/emela-pointcloud" = "v0.1.0"
+
+[replace]
+"github.com/nyanziba/emela-pointcloud" = { path = ".." }
+
+[external]
+allow = ["github.com/nyanziba/emela-pointcloud"]

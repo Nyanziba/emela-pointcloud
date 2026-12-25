@@ -1,0 +1,28 @@
+import PointCloud.{Point}
+import Std.Array.{Array}
+import Std.Bytes.{Bytes}
+
+## The points in the packed layout of the C kernels: x, y and z as doubles.
+pub fn unpack(b: Bytes) -> Array[Point] {
+  List.range(0, Bytes.size(b) / 24)
+    |> List.map(
+      |i| Point(x: double_at(b, i * 24), y: double_at(b, i * 24 + 8), z: double_at(b, i * 24 + 16)),
+    )
+    |> Array.from_list
+}
+
+# The double in the 8 bytes from `at`, which must be 0 or a normal number.
+fn double_at(b: Bytes, at: Int) -> Float {
+  byte = |i| Bytes.get(b, at + i) |> Option.or(0)
+  high = byte(7) * 256 + byte(6)
+  low = List.range(0, 6) |> List.fold(0.0, |acc, i| (acc + Float.from_int(byte(i))) / 256.0)
+  fraction = 1.0 + (Float.from_int(high % 16) + low) / 16.0
+  exponent = high / 16 % 2048
+  size = if exponent == 0 { 0.0 } else { scale(fraction, exponent - 1023) }
+  if high >= 32768 { -size } else { size }
+}
+
+# `x` times 2 to the power of `n`.
+fn scale(x: Float, n: Int) -> Float {
+  if n == 0 { x } else if n > 0 { scale(x * 2.0, n - 1) } else { scale(x / 2.0, n + 1) }
+}

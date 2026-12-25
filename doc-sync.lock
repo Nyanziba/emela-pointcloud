@@ -1,58 +1,60 @@
 # doc-sync が書く。手で直さない。
-docs/pure-and-native.md	2 つを呼んで比べる	-	-	595af256f68d6f2f
-docs/pure-and-native.md	2 つを呼んで比べる	Pome.toml	emela	1:dbc7521c1011088aae1799
-docs/pure-and-native.md	2 つを呼んで比べる	Pome.toml	module	1:f7b1dc5212f64447a7c453
-docs/pure-and-native.md	2 つを呼んで比べる	Pome.toml	name	1:0b46e7b2c039ba32dfceaf
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	Kernels	17:6be85e47c2f57f7e73c498
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	Point	1:f30f679335506657839995
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	acc_float	20:dd3dae3949390b294a9950
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	c_make_cloud	2:41036bd8fb1df39cce4dfd
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	emit_grid	36:b7485e688dc9629967d5cc
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	fill	9:39fe5029b6ef3c819ca772
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	grid_index	13:90c0477699a720a5b5ab33
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	in_box	3:3741e1356b78646bbfe1fa
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	make_cloud	5:37c4114b30588993169cc3
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	next_coord	5:82ec87f071fda2cf70315b
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	next_point	6:7cd8b07014a1f29a82ddea
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	2 つを呼んで比べる	src/lib.emel	voxel_grid_downsample	20:ea42aecc03a69a95af1700
-docs/pure-and-native.md	2 つを呼んで比べる	src/pc_kernel.c	lcg_next	3:3bcec178d179752645ebba
-docs/pure-and-native.md	2 つを呼んで比べる	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
-docs/pure-and-native.md	2 つを呼んで比べる	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
-docs/pure-and-native.md	2 つを呼んで比べる	src/pc_kernel.c	pc_voxel_grid	49:3f5b9cf88bf0a60d131841
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	-	-	c6336a4012991341
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	ref.cpp	-	122:cbe50af645c6d5d4c72be4
+docs/pure-and-native.md	2 つを比べるテスト	-	-	2a6f9ddd436fc366
+docs/pure-and-native.md	2 つを比べるテスト	Pome.toml	module	1:f7b1dc5212f64447a7c453
+docs/pure-and-native.md	2 つを比べるテスト	Pome.toml	name	1:0b46e7b2c039ba32dfceaf
+docs/pure-and-native.md	2 つを比べるテスト	native-test/Pome.toml	-	13:b2b6f35f26cbe41f4e2456
+docs/pure-and-native.md	2 つを比べるテスト	native-test/src/lib.emel	-	25:43e9f3c522dde26347b03b
+docs/pure-and-native.md	2 つを比べるテスト	native-test/test/native_test.emel	-	40:5d35a8bf278c605248ec63
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	acc_float	20:dd3dae3949390b294a9950
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	c_make_cloud	2:41036bd8fb1df39cce4dfd
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	emit_grid	25:b7485e19f2cf491aea0dbb
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	fill	9:39fe5029b6ef3c819ca772
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	grid_index	18:5c22fa0f309f8679fb2824
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	in_box	3:3741e1356b78646bbfe1fa
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	make_cloud	5:37c4114b30588993169cc3
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	next_coord	5:82ec87f071fda2cf70315b
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	next_point	6:7cd8b07014a1f29a82ddea
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	voxel_grid_downsample	23:90c047c8d4a8ad75f6cdb4
+docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	lcg_next	3:3bcec178d179752645ebba
+docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
+docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
+docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	-	-	c5867b87151943c9
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	native-test/test/native_test.emel	-	40:5d35a8bf278c605248ec63
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	ref.cpp	-	123:cbe50a582d4f7dc2bfb575
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_float	20:dd3dae3949390b294a9950
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	checksum	4:c94a92bab9588fb304aef2
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	emit_grid	36:b7485e688dc9629967d5cc
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	emit_grid	25:b7485e19f2cf491aea0dbb
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	fill	9:39fe5029b6ef3c819ca772
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	grid_index	13:90c0477699a720a5b5ab33
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	grid_index	18:5c22fa0f309f8679fb2824
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	in_box	3:3741e1356b78646bbfe1fa
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	make_cloud	5:37c4114b30588993169cc3
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	next_coord	5:82ec87f071fda2cf70315b
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	next_point	6:7cd8b07014a1f29a82ddea
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	voxel_grid_downsample	20:ea42aecc03a69a95af1700
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/main.emel	main	41:72879bf931d847633587b0
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	voxel_grid_downsample	23:90c047c8d4a8ad75f6cdb4
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/main.emel	main	43:72879b5a4c857b723bae01
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	lcg_next	3:3bcec178d179752645ebba
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_voxel_grid	49:3f5b9cf88bf0a60d131841
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	106:f07031f77837f0d49f231e
-docs/pure-and-native.md	点群の渡り方	-	-	6eb99b0195eb3646
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	121:f07031329f3484900ed638
+docs/pure-and-native.md	点群の渡り方	-	-	e3e1f2530dfca4cd
 docs/pure-and-native.md	点群の渡り方	Pome.toml	emela	1:dbc7521c1011088aae1799
+docs/pure-and-native.md	点群の渡り方	native-test/src/lib.emel	unpack	8:6dd8d1ff08514043ced6d6
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	Kernels	17:6be85e47c2f57f7e73c498
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
-docs/pure-and-native.md	点群の渡り方	src/lib.emel	grid_index	13:90c0477699a720a5b5ab33
+docs/pure-and-native.md	点群の渡り方	src/lib.emel	grid_index	18:5c22fa0f309f8679fb2824
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	点群の渡り方	src/lib.emel	voxel_grid_downsample	20:ea42aecc03a69a95af1700
-docs/pure-and-native.md	点群の渡り方	src/pc_kernel.c	pc_voxel_grid	49:3f5b9cf88bf0a60d131841
-docs/pure-and-native.md	純 Emela の実装と C の実装	-	-	5d84cf140cbce641
+docs/pure-and-native.md	点群の渡り方	src/lib.emel	voxel_grid_downsample	23:90c047c8d4a8ad75f6cdb4
+docs/pure-and-native.md	点群の渡り方	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
+docs/pure-and-native.md	純 Emela の実装と C の実装	-	-	9b7671879620cd92
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	Kernels	17:6be85e47c2f57f7e73c498
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	Point	1:f30f679335506657839995
@@ -60,14 +62,15 @@ docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	c_make_c
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	make_cloud	5:37c4114b30588993169cc3
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	voxel_grid_downsample	20:ea42aecc03a69a95af1700
+docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	voxel_grid_downsample	23:90c047c8d4a8ad75f6cdb4
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
-docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	pc_voxel_grid	49:3f5b9cf88bf0a60d131841
-docs/pure-and-native.md	結果がそろわない使い方	-	-	044309bc923494b7
-docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	grid_index	13:90c0477699a720a5b5ab33
+docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91
+docs/pure-and-native.md	結果がそろわない使い方	-	-	00c99dce811caf88
+docs/pure-and-native.md	結果がそろわない使い方	Pome.toml	emela	1:dbc7521c1011088aae1799
+docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	grid_index	18:5c22fa0f309f8679fb2824
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	in_box	3:3741e1356b78646bbfe1fa
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_downsample	50:a93557d32c6ddabe4ab857
-docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_grid_downsample	20:ea42aecc03a69a95af1700
+docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_grid_downsample	23:90c047c8d4a8ad75f6cdb4
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_of	10:50ca91be2d72d7dbbc5ac9
-docs/pure-and-native.md	結果がそろわない使い方	src/pc_kernel.c	pc_voxel_grid	49:3f5b9cf88bf0a60d131841
+docs/pure-and-native.md	結果がそろわない使い方	src/pc_kernel.c	pc_voxel_grid	49:6131fee0cce3f22b464a91

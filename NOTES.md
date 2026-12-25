@@ -45,7 +45,7 @@
 
 ## 実装：純 Emela の点群カーネル
 
-`Pome.toml`、`src/point_cloud.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`（`@test` 7 件）、`ref.cpp`（C++ 参照実装）。
+`Pome.toml`、`src/lib.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`（`@test` 8 件）、`ref.cpp`（C++ 参照実装）。
 
 ### API（`PointCloud` モジュール）
 
@@ -132,7 +132,7 @@ taskset -c 2 ./target/emela/native/main 200000 12345 0.25
 - Emela 側は「フレームの流れ・型・エフェクト」を持ち、内側の重いループだけ C に任せる。Emela コンパイル時にはこの C ファイルも一緒に `cc` でコンパイル・リンクされる
 - 境界の `Bytes` 引数は **借用（コピーなし）**。返り値の `Bytes` はランタイムが **1 回コピー**して C 側のバッファを解放する
 - 出力点数は純 Emela 版と完全一致（200k: 31,362 / 1M: 32,771）
-- （制限）外部関数は native でしか動かないので、`TestRos` / JS ターゲットでの試験からは外れる。C 側に別の試験が要る
+- （制限）外部関数は native でしか動かないので、`TestRos` / JS ターゲットでの試験からは外れる。C の試験は、native だけで動かす別の Pome `native-test/` に置いた（2026-12-25）
 
 fujitsu-runner（CPU2、performance governor、Emela 0.29.2 native / g++ -O2）の実測：
 

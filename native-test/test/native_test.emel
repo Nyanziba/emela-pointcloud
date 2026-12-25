@@ -1,0 +1,43 @@
+import Lib.{unpack}
+import PointCloud.{Kernels, NativeKernels, Point}
+import Std.Bytes.{Bytes}
+
+# A million points from this seed have some exactly on each of the six sides of the box, so a
+# difference in how a side is treated shows.
+const POINTS = 1000000
+const SEED = 104
+
+@test
+fn c_gives_the_same_points_as_emela() {
+  lo = Point(x: -4.0, y: -4.0, z: -4.0)
+  hi = Point(x: 4.0, y: 4.0, z: 4.0)
+  with NativeKernels {
+    kernels <- Kernels
+    cloud = kernels.make_cloud(POINTS, SEED)
+    # Not `POINTS`: with a number that is known when it compiles, the compiler would run the pure
+    # functions itself, and not come to an end (Emela 0.29.2).
+    n = Bytes.size(cloud) / 24
+    expected = PointCloud.make_cloud(n, SEED)
+      |> PointCloud.range_filter(lo, hi)
+      |> PointCloud.voxel_grid_downsample(lo, 81, 81, 81, 0.1)
+    assert unpack(kernels.voxel_grid(cloud, -4.0, 4.0, -4.0, 81, 81, 81, 0.1)) == expected
+  }
+}
+
+@test
+fn a_point_that_is_not_a_number_is_dropped() {
+  zero = Bytes.hex("0000000000000000")
+  nan = Bytes.hex("000000000000f87f")
+  infinity = Bytes.hex("000000000000f07f")
+  with NativeKernels {
+    kernels <- Kernels
+    cloud = kernels.make_cloud(2000, SEED)
+    down = |b| kernels.voxel_grid(b, -4.0, 4.0, -4.0, 9, 9, 9, 1.0)
+    expected = down(cloud)
+    [nan, infinity].each(|bad| {
+      assert down(Bytes.concat([cloud, bad, zero, zero])) == expected
+      assert down(Bytes.concat([cloud, zero, bad, zero])) == expected
+      assert down(Bytes.concat([cloud, zero, zero, bad])) == expected
+    })
+  }
+}

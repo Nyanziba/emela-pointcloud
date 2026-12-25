@@ -23,7 +23,9 @@ fn main() {
     t2 = Instant.to_unix_milliseconds(clock.now())
     down = voxel_downsample(cropped, vs)
     t3 = Instant.to_unix_milliseconds(clock.now())
-    grid = voxel_grid_downsample(cropped, lo, 33, 33, 33, 0.25)
+    # One cell more than fits in the box, for the points exactly on its upper sides.
+    side = Float.floor(8.0 / vs) + 1
+    grid = voxel_grid_downsample(cropped, lo, side, side, side, vs)
     t4 = Instant.to_unix_milliseconds(clock.now())
     q = Point(x: 0.123, y: -0.456, z: 0.789)
     nn = nearest_neighbor(cloud, q)
@@ -38,7 +40,7 @@ fn main() {
       kernels <- Kernels
       cb = kernels.make_cloud(n, seed)
       t6 = Instant.to_unix_milliseconds(clock.now())
-      co = kernels.voxel_grid(cb, -4.0, 4.0, -4.0, 33, 33, 33, 0.25)
+      co = kernels.voxel_grid(cb, -4.0, 4.0, -4.0, side, side, side, vs)
       t7 = Instant.to_unix_milliseconds(clock.now())
       c_count = Bytes.size(co) / 24
       dbg("c_make_ms=#{t6 - t5} c_voxel_ms=#{t7 - t6} c_down=#{c_count}")
