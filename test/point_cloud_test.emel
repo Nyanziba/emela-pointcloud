@@ -77,6 +77,26 @@ fn voxel_downsample_groups_by_cell() {
 }
 
 @test
+fn voxel_downsample_drops_points_without_a_cell() {
+  good = Point(x: 0.5, y: 0.5, z: 0.5)
+  edges = [
+    Point(x: -2147483648.0, y: 0.5, z: 0.5),
+    good,
+    Point(x: 2147483647.0, y: 0.5, z: 0.5),
+  ]
+  infinity = 1.0 / 0.0
+  [-2147483649.0, 2147483648.0, infinity, -infinity, infinity - infinity].each(|bad| {
+    pts = Array.from_list([
+      Point(x: bad, y: 0.5, z: 0.5),
+      Point(x: 0.5, y: bad, z: 0.5),
+      Point(x: 0.5, y: 0.5, z: bad),
+      ..edges
+    ])
+    assert voxel_downsample(pts, 1.0) == Array.from_list(edges)
+  })
+}
+
+@test
 fn dense_grid_matches_sort_voxel() {
   pts = make_cloud(2000, 7)
   lo = Point(x: -5.0, y: -5.0, z: -5.0)

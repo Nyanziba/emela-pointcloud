@@ -88,8 +88,7 @@ test result: ok. 2 passed; 0 failed; 0 filtered out
 
 <details><summary>元のコード</summary>
 
-- `Pome.toml`：`emela`
-- `src/lib.emel`：`in_box`、`range_filter`、`voxel_of`、`voxel_downsample`、`grid_index`、`voxel_grid_downsample`
+- `src/lib.emel`：`in_box`、`range_filter`、`voxel_of`、`has_floor`、`voxel_downsample`、`grid_index`、`voxel_grid_downsample`
 - `src/pc_kernel.c`：`pc_voxel_grid`
 
 </details>
@@ -99,8 +98,7 @@ test result: ok. 2 passed; 0 failed; 0 filtered out
 **`voxel_downsample` の結果は、`voxel_grid_downsample` とも C ともそろわないことがある。**
 
 - マスの境目を、`origin` ではなく 0 から数える。`origin` がマスの大きさの整数倍でなければ、境目がずれる。0.1 のように 2 進数で割り切れない大きさでは、整数倍でも、丸めのために境目の点が隣のマスに入ることがある。
-- マスの並びが無いので、ほかの 2 つが捨てる外の点も残す。
-- 座標が NaN や無限大の点、マスの大きさで割ると Int に収まらない遠い点があると、プログラムが止まる。ほかの 2 つは止まらない。
+- マスの並びが無いので、ほかの 2 つが捨てる外の点も残す。捨てるのは、座標が NaN や無限大の点と、座標をマスの大きさで割ると Int に収まらない遠い点だけ。`origin` は引かずに割るので、`origin` も遠いと、ほかの 2 つが残す点を捨てることがある。
 - マスの大きさが 0 以下のとき、入力をそのまま返す。ほかの 2 つは空を返す。
 
 ## 同じ結果になることを、何が確かめているか
@@ -120,7 +118,7 @@ C の結果が純 Emela と同じかを確かめるのは、`native-test/` だ�
 
 | | 見ているもの | C の実装 |
 |---|---|---|
-| `emela test` の 8 件 | 純 Emela の関数。`dense_grid_matches_sort_voxel` は、`voxel_downsample` と `voxel_grid_downsample` の、点の数と最初の 1 点を比べる。`dense_grid_ignores_points_outside` は、NaN や無限大の点、マスの並びの外の点を `voxel_grid_downsample` が捨てることを確かめる | 呼ばない |
+| `emela test` の 9 件 | 純 Emela の関数。`dense_grid_matches_sort_voxel` は、`voxel_downsample` と `voxel_grid_downsample` の、点の数と最初の 1 点を比べる。`dense_grid_ignores_points_outside` は、NaN や無限大の点、マスの並びの外の点を `voxel_grid_downsample` が捨てることを確かめる。`voxel_downsample_drops_points_without_a_cell` は、NaN や無限大の点、遠すぎる点を `voxel_downsample` が捨てることを確かめる | 呼ばない |
 | `emela test native-test` の 2 件 | 1 件は、2 つの実装の結果が全部の点で同じこと。もう 1 件は、C が NaN や無限大の点を捨てること | 呼ぶ |
 | `src/main.emel`（ベンチマーク） | 点の数と時間を表示する。純 Emela の `grid` と C の `c_down` を、人が比べる | 点の数だけ。座標は見ない |
 | `ref.cpp` | 点群を作って減らす計算などを、C++ で別に書いたもの。表示された値を、人が純 Emela の値と比べる。チェックサムは足す順が違うので、末尾の桁が合わない | 呼ばない |

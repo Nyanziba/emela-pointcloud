@@ -71,15 +71,23 @@ type VoxelAcc(
   count: Int,
 )
 
-fn voxel_of(p: Point, inv: Float) -> Voxel {
-  Voxel(
-    ix: Float.floor(p.x * inv),
-    iy: Float.floor(p.y * inv),
-    iz: Float.floor(p.z * inv),
-    x: p.x,
-    y: p.y,
-    z: p.z,
-  )
+# The voxel of `p`, or None if one of its numbers does not fit in an Int.
+fn voxel_of(p: Point, inv: Float) -> Option[Voxel] {
+  x = p.x * inv
+  y = p.y * inv
+  z = p.z * inv
+  if has_floor(x) && has_floor(y) && has_floor(z) {
+    Some(
+      Voxel(ix: Float.floor(x), iy: Float.floor(y), iz: Float.floor(z), x: p.x, y: p.y, z: p.z),
+    )
+  } else {
+    None
+  }
+}
+
+# Whether `floor` gives an Int. For all other numbers, NaN among them, it stops the program.
+fn has_floor(x: Float) -> Bool {
+  x >= -2147483648.0 && x < 2147483648.0
 }
 
 fn cmp_voxel(a: Voxel, b: Voxel) -> Ordering {
@@ -112,12 +120,13 @@ fn finish_voxel(acc: VoxelAcc) -> List[Point] {
 
 ## Voxel-grid downsampling: each occupied voxel becomes the centroid of the
 ## points that fell into it. Points are sorted by voxel index, then grouped.
+## Drops a point that is NaN, infinite or too far for its voxel index to be an Int.
 pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point] {
   if voxel_size <= 0.0 || Array.is_empty(points) {
     points
   } else {
     inv = 1.0 / voxel_size
-    voxels = Array.map(points, |p| voxel_of(p, inv))
+    voxels = Array.to_list(points) |> List.filter_map(|p| voxel_of(p, inv)) |> Array.from_list
     sorted = Array.sort_by(voxels, cmp_voxel)
     init = VoxelAcc(
       done: [],
