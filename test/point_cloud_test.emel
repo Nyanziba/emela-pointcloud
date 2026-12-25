@@ -77,6 +77,26 @@ fn voxel_downsample_groups_by_cell() {
 }
 
 @test
+fn voxel_downsample_drops_points_without_a_cell() {
+  good = Point(x: 0.5, y: 0.5, z: 0.5)
+  edges = [
+    Point(x: -2147483648.0, y: 0.5, z: 0.5),
+    good,
+    Point(x: 2147483647.0, y: 0.5, z: 0.5),
+  ]
+  infinity = 1.0 / 0.0
+  [-2147483649.0, 2147483648.0, infinity, -infinity, infinity - infinity].each(|bad| {
+    pts = Array.from_list([
+      Point(x: bad, y: 0.5, z: 0.5),
+      Point(x: 0.5, y: bad, z: 0.5),
+      Point(x: 0.5, y: 0.5, z: bad),
+      ..edges
+    ])
+    assert voxel_downsample(pts, 1.0) == Array.from_list(edges)
+  })
+}
+
+@test
 fn dense_grid_matches_sort_voxel() {
   pts = make_cloud(2000, 7)
   lo = Point(x: -5.0, y: -5.0, z: -5.0)
@@ -118,6 +138,19 @@ fn nearest_neighbor_finds_closest() {
       assert d2 < 0.02
     }
   }
+}
+
+@test
+fn nearest_neighbor_skips_points_that_are_not_a_number() {
+  infinity = 1.0 / 0.0
+  bad = Point(x: infinity - infinity, y: 0.0, z: 0.0)
+  near = Point(x: 1.0, y: 0.0, z: 0.0)
+  far = Point(x: 2.0, y: 0.0, z: 0.0)
+  q = Point(x: 0.0, y: 0.0, z: 0.0)
+  assert nearest_neighbor(Array.from_list([bad, far, near]), q) == Some((2, 1.0))
+  assert nearest_neighbor(Array.from_list([far, bad, near, bad]), q) == Some((2, 1.0))
+  assert nearest_neighbor(Array.from_list([bad, bad]), q) == None
+  assert nearest_neighbor(Array.from_list([far, near]), bad) == None
 }
 
 @test
