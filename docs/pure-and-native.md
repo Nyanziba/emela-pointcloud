@@ -118,7 +118,7 @@ C の結果が純 Emela と同じかを確かめるのは、`native-test/` だ�
 
 | | 見ているもの | C の実装 |
 |---|---|---|
-| `emela test` の 10 件 | 純 Emela の関数。`dense_grid_matches_sort_voxel` は、`voxel_downsample` と `voxel_grid_downsample` の、点の数と最初の 1 点を比べる。`dense_grid_ignores_points_outside` は、NaN や無限大の点、マスの並びの外の点を `voxel_grid_downsample` が捨てることを確かめる。`voxel_downsample_drops_points_without_a_cell` は、NaN や無限大の点、遠すぎる点を `voxel_downsample` が捨てることを確かめる | 呼ばない |
+| `emela test` の 11 件 | 純 Emela の関数。`dense_grid_matches_sort_voxel` は、`voxel_downsample` と `voxel_grid_downsample` の、点の数と最初の 1 点を比べる。`dense_grid_ignores_points_outside` は、NaN や無限大の点、マスの並びの外の点を `voxel_grid_downsample` が捨てることを確かめる。`voxel_downsample_drops_points_without_a_cell` は、NaN や無限大の点、遠すぎる点を `voxel_downsample` が捨てることを確かめる | 呼ばない |
 | `emela test native-test` の 2 件 | 1 件は、2 つの実装の結果が全部の点で同じこと。もう 1 件は、C が NaN や無限大の点を捨てること | 呼ぶ |
 | `src/main.emel`（ベンチマーク） | 点の数と時間を表示する。純 Emela の `grid` と C の `c_down` を、人が比べる | 点の数だけ。座標は見ない |
 | `ref.cpp` | 点群を作って減らす計算などを、C++ で別に書いたもの。表示された値を、人が純 Emela の値と比べる。チェックサムは足す順が違うので、末尾の桁が合わない | 呼ばない |

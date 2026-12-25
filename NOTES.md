@@ -45,7 +45,7 @@
 
 ## 実装：純 Emela の点群カーネル
 
-`Pome.toml`、`src/lib.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`（`@test` 10 件）、`ref.cpp`（C++ 参照実装）。
+`Pome.toml`、`src/lib.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`（`@test` 11 件）、`ref.cpp`（C++ 参照実装）。
 
 ### API（`PointCloud` モジュール）
 

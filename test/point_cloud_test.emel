@@ -59,6 +59,32 @@ fn bounds_and_filters() {
 }
 
 @test
+fn centroid_and_bounds_skip_points_that_are_not_a_number() {
+  infinity = 1.0 / 0.0
+  nan = infinity - infinity
+  a = Point(x: 1.0, y: -2.0, z: 3.0)
+  b = Point(x: 3.0, y: 2.0, z: 5.0)
+  bad = [
+    Point(x: nan, y: 9.0, z: 9.0),
+    Point(x: -9.0, y: nan, z: 9.0),
+    Point(x: -9.0, y: -9.0, z: nan),
+  ]
+  [[a, b, ..bad], List.append(bad, [a, b]), [a, ..List.append(bad, [b])]].each(|points| {
+    pts = Array.from_list(points)
+    assert centroid(pts) == Some(Point(x: 2.0, y: 0.0, z: 4.0))
+    bounds(pts) match {
+      None -> assert False
+      Some(box) -> {
+        assert box.min == Point(x: 1.0, y: -2.0, z: 3.0)
+        assert box.max == Point(x: 3.0, y: 2.0, z: 5.0)
+      }
+    }
+  })
+  assert centroid(Array.from_list(bad)) == None
+  assert Option.is_none(bounds(Array.from_list(bad)))
+}
+
+@test
 fn voxel_downsample_groups_by_cell() {
   pts = Array.from_list([
     Point(x: 0.05, y: 0.05, z: 0.05),

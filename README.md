@@ -61,7 +61,7 @@ available everywhere, so tests and JS builds can keep using the pure versions.
 
 ```toml
 [dependencies]
-"github.com/nyanziba/emela-pointcloud" = "v0.1.2"
+"github.com/nyanziba/emela-pointcloud" = "v0.1.3"
 
 [external]
 allow = ["github.com/nyanziba/emela-pointcloud"]
@@ -74,7 +74,7 @@ allow = ["github.com/nyanziba/emela-pointcloud"]
 
 ```sh
 emela check .
-emela test . --reporter plain                  # pure reference tests (10)
+emela test . --reporter plain                  # pure reference tests (11)
 emela test native-test --reporter plain        # the C kernels against them (2)
 emela build . --target native
 ./target/emela/native/main 200000 12345 0.25   # benchmark: points, seed, voxel size

@@ -18,27 +18,42 @@ pub fn dist2(a: Point, b: Point) -> Float {
   dx * dx + dy * dy + dz * dz
 }
 
+fn has_nan(p: Point) -> Bool {
+  Float.is_nan(p.x) || Float.is_nan(p.y) || Float.is_nan(p.z)
+}
+
+type Sum(x: Float, y: Float, z: Float, count: Int)
+
+## The mean of the points. Skips a point with a NaN coordinate. None if no point is left.
 pub fn centroid(points: Array[Point]) -> Option[Point] {
-  n = Array.size(points)
-  if n == 0 {
+  sum = Array.fold(points, Sum(x: 0.0, y: 0.0, z: 0.0, count: 0), |acc, p| {
+    if has_nan(p) {
+      acc
+    } else {
+      Sum(x: acc.x + p.x, y: acc.y + p.y, z: acc.z + p.z, count: acc.count + 1)
+    }
+  })
+  if sum.count == 0 {
     None
   } else {
-    sum = Array.fold(points, Point(x: 0.0, y: 0.0, z: 0.0), |acc, p| {
-      Point(x: acc.x + p.x, y: acc.y + p.y, z: acc.z + p.z)
-    })
-    f = Float.from_int(n)
-    Some(Point(x: sum.x / f, y: sum.y / f, z: sum.z / f))
+    n = Float.from_int(sum.count)
+    Some(Point(x: sum.x / n, y: sum.y / n, z: sum.z / n))
   }
 }
 
+## The smallest box around the points. Skips a point with a NaN coordinate. None if no point is left.
 pub fn bounds(points: Array[Point]) -> Option[Bounds] {
-  Array.get(points, 0) match {
+  Array.find_index(points, |p| !has_nan(p)) |> Option.and_then(|i| Array.get(points, i)) match {
     None -> None
     Some(first) -> Some(Array.fold(points, Bounds(min: first, max: first), |acc, p| {
-      Bounds(
-        min: Point(x: Float.min(acc.min.x, p.x), y: Float.min(acc.min.y, p.y), z: Float.min(acc.min.z, p.z)),
-        max: Point(x: Float.max(acc.max.x, p.x), y: Float.max(acc.max.y, p.y), z: Float.max(acc.max.z, p.z)),
-      )
+      if has_nan(p) {
+        acc
+      } else {
+        Bounds(
+          min: Point(x: Float.min(acc.min.x, p.x), y: Float.min(acc.min.y, p.y), z: Float.min(acc.min.z, p.z)),
+          max: Point(x: Float.max(acc.max.x, p.x), y: Float.max(acc.max.y, p.y), z: Float.max(acc.max.z, p.z)),
+        )
+      }
     }))
   }
 }
