@@ -1,8 +1,9 @@
 # doc-sync が書く。手で直さない。
-docs/pure-and-native.md	2 つを比べるテスト	-	-	2a6f9ddd436fc366
+docs/pure-and-native.md	2 つを比べるテスト	-	-	0f22efa77a805346
 docs/pure-and-native.md	2 つを比べるテスト	Pome.toml	module	1:f7b1dc5212f64447a7c453
 docs/pure-and-native.md	2 つを比べるテスト	Pome.toml	name	1:0b46e7b2c039ba32dfceaf
-docs/pure-and-native.md	2 つを比べるテスト	native-test/Pome.toml	-	13:b2b6f35f26cbe41f4e2456
+docs/pure-and-native.md	2 つを比べるテスト	native-test/Pome.toml	replace	2:b716c3de77c63cee9a6eb6
+docs/pure-and-native.md	2 つを比べるテスト	native-test/Pome.toml	target	1:408902786e1c90d4b13c36
 docs/pure-and-native.md	2 つを比べるテスト	native-test/src/lib.emel	-	25:43e9f3c522dde26347b03b
 docs/pure-and-native.md	2 つを比べるテスト	native-test/test/native_test.emel	-	40:5d35a8bf278c605248ec63
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
