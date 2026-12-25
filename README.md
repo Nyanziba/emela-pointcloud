@@ -74,13 +74,17 @@ allow = ["github.com/nyanziba/emela-pointcloud"]
 
 ```sh
 emela check .
-emela test . --reporter plain                  # pure reference tests (7)
+emela test . --reporter plain                  # pure reference tests (8)
+emela test native-test --reporter plain        # the C kernels against them (2)
 emela build . --target native
-./target/emela/native/main 200000 12345 0.25   # benchmark
-../pointcloud/ref.cpp is a C++ reference
+./target/emela/native/main 200000 12345 0.25   # benchmark: points, seed, voxel size
 ```
 
+`ref.cpp` is a C++ reference.
+
 ## Notes and measurements
+
+See [`docs/pure-and-native.md`](docs/pure-and-native.md) (Japanese) for how a call runs in pure Emela or in C.
 
 See `NOTES.md` for zero-copy / real-time findings, the C-vs-Emela benchmark,
 and open questions (float32/PointCloud2 layout, loan/view integration, k-d

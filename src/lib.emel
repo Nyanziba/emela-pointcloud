@@ -218,17 +218,22 @@ pub fn checksum(points: Array[Point]) -> Float {
   Array.fold(points, 0.0, |acc, p| acc + p.x * 0.5 + p.y * 0.25 + p.z * 0.125)
 }
 
-## Bounded dense voxel grid: O(n + cells).  The grid covers
-## [origin, origin + (nx,ny,nz)*voxel_size) and ignores points outside it.
-## Emits centroids in (ix, iy, iz) order.
+# The cell of `p` in the order (ix, iy, iz), or -1 outside of the grid.
 fn grid_index(p: Point, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Int {
-  ix = Float.floor((p.x - origin.x) / vs)
-  iy = Float.floor((p.y - origin.y) / vs)
-  iz = Float.floor((p.z - origin.z) / vs)
-  if ix < 0 || ix >= nx || iy < 0 || iy >= ny || iz < 0 || iz >= nz {
-    -1
+  x = (p.x - origin.x) / vs
+  y = (p.y - origin.y) / vs
+  z = (p.z - origin.z) / vs
+  # Before `floor`, which stops the program for NaN and for what does not fit in an Int.
+  inside = x >= 0.0
+    && x < Float.from_int(nx)
+    && y >= 0.0
+    && y < Float.from_int(ny)
+    && z >= 0.0
+    && z < Float.from_int(nz)
+  if inside {
+    (Float.floor(x) * ny + Float.floor(y)) * nz + Float.floor(z)
   } else {
-    (ix * ny + iy) * nz + iz
+    -1
   }
 }
 
@@ -268,10 +273,6 @@ fn acc_count(points: Array[Point], cells: Int, origin: Point, vs: Float, nx: Int
 fn emit_grid(
   i: Int,
   cells: Int,
-  vs: Float,
-  origin: Point,
-  ny: Int,
-  nz: Int,
   sx: Array[Float],
   sy: Array[Float],
   sz: Array[Float],
@@ -283,25 +284,21 @@ fn emit_grid(
   } else {
     c = Array.get(cnt, i) |> Option.or(0)
     if c == 0 {
-      emit_grid(i + 1, cells, vs, origin, ny, nz, sx, sy, sz, cnt, acc)
+      emit_grid(i + 1, cells, sx, sy, sz, cnt, acc)
     } else {
       f = Float.from_int(c)
       ax = Array.get(sx, i) |> Option.or(0.0)
       ay = Array.get(sy, i) |> Option.or(0.0)
       az = Array.get(sz, i) |> Option.or(0.0)
-      ix = i / (ny * nz)
-      rem = i % (ny * nz)
-      iy = rem / nz
-      iz = rem % nz
-      _ = ix
-      _ = iy
-      _ = iz
       q = Point(x: ax / f, y: ay / f, z: az / f)
-      emit_grid(i + 1, cells, vs, origin, ny, nz, sx, sy, sz, cnt, [q, ..acc])
+      emit_grid(i + 1, cells, sx, sy, sz, cnt, [q, ..acc])
     }
   }
 }
 
+## Bounded dense voxel grid: O(n + cells).  The grid covers
+## [origin, origin + (nx,ny,nz)*voxel_size) and ignores points outside it.
+## Emits centroids in (ix, iy, iz) order.
 pub fn voxel_grid_downsample(
   points: Array[Point],
   origin: Point,
@@ -319,7 +316,7 @@ pub fn voxel_grid_downsample(
     sy = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.y)
     sz = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.z)
     cnt = acc_count(inside, cells, origin, voxel_size, nx, ny, nz)
-    Array.from_list(emit_grid(0, cells, voxel_size, origin, ny, nz, sx, sy, sz, cnt, []))
+    Array.from_list(emit_grid(0, cells, sx, sy, sz, cnt, []))
   }
 }
 

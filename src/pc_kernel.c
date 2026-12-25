@@ -59,12 +59,14 @@ em_bytes pc_voxel_grid(const uint8_t *data, size_t len, double lo, double hi, do
     memcpy(&x, src + i * 3 + 0, sizeof x);
     memcpy(&y, src + i * 3 + 1, sizeof y);
     memcpy(&z, src + i * 3 + 2, sizeof z);
-    if (x < lo || x > hi || y < lo || y > hi || z < lo || z > hi) continue;
-    int32_t ix = (int32_t)floor((x - origin) / voxel);
-    int32_t iy = (int32_t)floor((y - origin) / voxel);
-    int32_t iz = (int32_t)floor((z - origin) / voxel);
-    if (ix < 0 || ix >= nx || iy < 0 || iy >= ny || iz < 0 || iz >= nz) continue;
-    int64_t idx = ((int64_t)ix * ny + iy) * nz + iz;
+    /* Both checks ask what must hold, since every comparison with NaN is false. The second one comes
+     * before the conversion to an integer, which is undefined for what does not fit. */
+    if (!(x >= lo && x <= hi && y >= lo && y <= hi && z >= lo && z <= hi)) continue;
+    double fx = floor((x - origin) / voxel);
+    double fy = floor((y - origin) / voxel);
+    double fz = floor((z - origin) / voxel);
+    if (!(fx >= 0 && fx < nx && fy >= 0 && fy < ny && fz >= 0 && fz < nz)) continue;
+    int64_t idx = ((int64_t)fx * ny + (int64_t)fy) * nz + (int64_t)fz;
     sx[idx] += x;
     sy[idx] += y;
     sz[idx] += z;

@@ -86,18 +86,19 @@ int main(int argc, char **argv) {
   }
   finish();
   auto t3 = clk::now();
-  // Dense bounded grid (same as Emela voxel_grid_downsample: origin=-4, 33^3 cells).
-  std::vector<double> gx(33*33*33, 0.0), gy(33*33*33, 0.0), gz(33*33*33, 0.0);
-  std::vector<int> gc(33*33*33, 0);
+  // Dense bounded grid (same as Emela voxel_grid_downsample in src/main.emel: origin=-4).
+  const int side = (int)std::floor(8.0 / voxel) + 1, cells = side * side * side;
+  std::vector<double> gx(cells, 0.0), gy(cells, 0.0), gz(cells, 0.0);
+  std::vector<int> gc(cells, 0);
   for (auto &p : cropped) {
-    int ix = (int)std::floor((p.x + 4.0) * 4.0), iy = (int)std::floor((p.y + 4.0) * 4.0),
-        iz = (int)std::floor((p.z + 4.0) * 4.0);
-    if (ix < 0 || ix >= 33 || iy < 0 || iy >= 33 || iz < 0 || iz >= 33) continue;
-    int idx = (ix * 33 + iy) * 33 + iz;
+    int ix = (int)std::floor((p.x + 4.0) / voxel), iy = (int)std::floor((p.y + 4.0) / voxel),
+        iz = (int)std::floor((p.z + 4.0) / voxel);
+    if (ix < 0 || ix >= side || iy < 0 || iy >= side || iz < 0 || iz >= side) continue;
+    int idx = (ix * side + iy) * side + iz;
     gx[idx] += p.x; gy[idx] += p.y; gz[idx] += p.z; gc[idx]++;
   }
   std::vector<Point> gdown;
-  for (int i = 0; i < 33*33*33; i++) if (gc[i]) {
+  for (int i = 0; i < cells; i++) if (gc[i]) {
     double f = gc[i];
     gdown.push_back(Point{gx[i] / f, gy[i] / f, gz[i] / f});
   }
