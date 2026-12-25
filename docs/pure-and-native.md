@@ -56,7 +56,7 @@ flowchart TB
 
 <details><summary>元のコード</summary>
 
-- `native-test/Pome.toml`
+- `native-test/Pome.toml`：`target`、`replace`
 - `native-test/src/lib.emel`
 - `native-test/test/native_test.emel`
 - `Pome.toml`：`name`、`module`
