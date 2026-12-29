@@ -45,16 +45,26 @@ pub fn centroid(points: Array[Point]) -> Option[Point] {
 pub fn bounds(points: Array[Point]) -> Option[Bounds] {
   Array.find_index(points, |p| !has_nan(p)) |> Option.and_then(|i| Array.get(points, i)) match {
     None -> None
-    Some(first) -> Some(Array.fold(points, Bounds(min: first, max: first), |acc, p| {
-      if has_nan(p) {
-        acc
-      } else {
-        Bounds(
-          min: Point(x: Float.min(acc.min.x, p.x), y: Float.min(acc.min.y, p.y), z: Float.min(acc.min.z, p.z)),
-          max: Point(x: Float.max(acc.max.x, p.x), y: Float.max(acc.max.y, p.y), z: Float.max(acc.max.z, p.z)),
-        )
-      }
-    }))
+    Some(first) -> Some(
+      Array.fold(points, Bounds(min: first, max: first), |acc, p| {
+        if has_nan(p) {
+          acc
+        } else {
+          Bounds(
+            min: Point(
+              x: Float.min(acc.min.x, p.x),
+              y: Float.min(acc.min.y, p.y),
+              z: Float.min(acc.min.z, p.z),
+            ),
+            max: Point(
+              x: Float.max(acc.max.x, p.x),
+              y: Float.max(acc.max.y, p.y),
+              z: Float.max(acc.max.z, p.z),
+            ),
+          )
+        }
+      }),
+    )
   }
 }
 
@@ -92,9 +102,7 @@ fn voxel_of(p: Point, inv: Float) -> Option[Voxel] {
   y = p.y * inv
   z = p.z * inv
   if has_floor(x) && has_floor(y) && has_floor(z) {
-    Some(
-      Voxel(ix: Float.floor(x), iy: Float.floor(y), iz: Float.floor(z), x: p.x, y: p.y, z: p.z),
-    )
+    Some(Voxel(ix: Float.floor(x), iy: Float.floor(y), iz: Float.floor(z), x: p.x, y: p.y, z: p.z))
   } else {
     None
   }
@@ -143,17 +151,7 @@ pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point]
     inv = 1.0 / voxel_size
     voxels = Array.to_list(points) |> List.filter_map(|p| voxel_of(p, inv)) |> Array.from_list
     sorted = Array.sort_by(voxels, cmp_voxel)
-    init = VoxelAcc(
-      done: [],
-      has: False,
-      ix: 0,
-      iy: 0,
-      iz: 0,
-      sx: 0.0,
-      sy: 0.0,
-      sz: 0.0,
-      count: 0,
-    )
+    init = VoxelAcc(done: [], has: False, ix: 0, iy: 0, iz: 0, sx: 0.0, sy: 0.0, sz: 0.0, count: 0)
     acc = Array.fold(sorted, init, |a, v| {
       if a.has && a.ix == v.ix && a.iy == v.iy && a.iz == v.iz {
         VoxelAcc(
@@ -188,25 +186,21 @@ pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point]
 ## Brute-force nearest neighbour; returns (index, squared distance).
 ## Skips a point whose distance is NaN. None if no point is left.
 pub fn nearest_neighbor(points: Array[Point], q: Point) -> Option[(Int, Float)] {
-  Array.fold(
-    List.range(0, Array.size(points)) |> Array.from_list,
-    None,
-    |best, i| {
-      Array.get(points, i) match {
-        None -> best
-        Some(p) -> {
-          d = dist2(p, q)
-          best match {
-            None -> if Float.is_nan(d) { None } else { Some((i, d)) }
-            Some(pair) -> {
-              (bi, bd) = pair
-              if d < bd { Some((i, d)) } else { Some((bi, bd)) }
-            }
+  Array.fold(List.range(0, Array.size(points)) |> Array.from_list, None, |best, i| {
+    Array.get(points, i) match {
+      None -> best
+      Some(p) -> {
+        d = dist2(p, q)
+        best match {
+          None -> if Float.is_nan(d) { None } else { Some((i, d)) }
+          Some(pair) -> {
+            (bi, bd) = pair
+            if d < bd { Some((i, d)) } else { Some((bi, bd)) }
           }
         }
       }
-    },
-  )
+    }
+  })
 }
 
 ## Deterministic synthetic cloud (LCG + 32-bit wrapping arithmetic, like Int).
@@ -283,7 +277,15 @@ fn acc_float(
   })
 }
 
-fn acc_count(points: Array[Point], cells: Int, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Array[Int] {
+fn acc_count(
+  points: Array[Point],
+  cells: Int,
+  origin: Point,
+  vs: Float,
+  nx: Int,
+  ny: Int,
+  nz: Int,
+) -> Array[Int] {
   Array.fold(points, Array.repeat(0, cells), |acc, p| {
     idx = grid_index(p, origin, vs, nx, ny, nz)
     if idx < 0 {
@@ -336,7 +338,9 @@ pub fn voxel_grid_downsample(
     Array.repeat(Point(x: 0.0, y: 0.0, z: 0.0), 0)
   } else {
     cells = nx * ny * nz
-    inside = Array.to_list(points) |> List.filter(|p| grid_index(p, origin, voxel_size, nx, ny, nz) >= 0) |> Array.from_list
+    inside = Array.to_list(points)
+      |> List.filter(|p| grid_index(p, origin, voxel_size, nx, ny, nz) >= 0)
+      |> Array.from_list
     sx = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.x)
     sy = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.y)
     sz = acc_float(inside, cells, origin, voxel_size, nx, ny, nz, |p| p.z)
@@ -344,7 +348,6 @@ pub fn voxel_grid_downsample(
     Array.from_list(emit_grid(0, cells, sx, sy, sz, cnt, []))
   }
 }
-
 
 # ---------------------------------------------------------------------------
 # Native hot kernels.

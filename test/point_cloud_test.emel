@@ -21,12 +21,14 @@ fn distance_is_squared() {
 
 @test
 fn centroid_of_square() {
-  pts = Array.from_list([
-    Point(x: 0.0, y: 0.0, z: 0.0),
-    Point(x: 2.0, y: 0.0, z: 0.0),
-    Point(x: 2.0, y: 2.0, z: 0.0),
-    Point(x: 0.0, y: 2.0, z: 0.0),
-  ])
+  pts = Array.from_list(
+    [
+      Point(x: 0.0, y: 0.0, z: 0.0),
+      Point(x: 2.0, y: 0.0, z: 0.0),
+      Point(x: 2.0, y: 2.0, z: 0.0),
+      Point(x: 0.0, y: 2.0, z: 0.0),
+    ],
+  )
   centroid(pts) match {
     None -> assert False
     Some(c) -> {
@@ -39,12 +41,14 @@ fn centroid_of_square() {
 
 @test
 fn bounds_and_filters() {
-  pts = Array.from_list([
-    Point(x: -1.0, y: 0.0, z: 0.0),
-    Point(x: 0.0, y: 0.5, z: 0.0),
-    Point(x: 2.0, y: 0.0, z: 0.0),
-    Point(x: 0.0, y: 0.0, z: 3.0),
-  ])
+  pts = Array.from_list(
+    [
+      Point(x: -1.0, y: 0.0, z: 0.0),
+      Point(x: 0.0, y: 0.5, z: 0.0),
+      Point(x: 2.0, y: 0.0, z: 0.0),
+      Point(x: 0.0, y: 0.0, z: 3.0),
+    ],
+  )
   bounds(pts) match {
     None -> assert False
     Some(b) -> {
@@ -86,15 +90,17 @@ fn centroid_and_bounds_skip_points_that_are_not_a_number() {
 
 @test
 fn voxel_downsample_groups_by_cell() {
-  pts = Array.from_list([
-    Point(x: 0.05, y: 0.05, z: 0.05),
-    Point(x: 0.15, y: 0.05, z: 0.05),
-    Point(x: 1.05, y: 1.05, z: 1.05),
-  ])
+  pts = Array.from_list(
+    [
+      Point(x: 0.05, y: 0.05, z: 0.05),
+      Point(x: 0.15, y: 0.05, z: 0.05),
+      Point(x: 1.05, y: 1.05, z: 1.05),
+    ],
+  )
   down = voxel_downsample(pts, 0.5)
   assert Array.size(down) == 2
   first = Array.get(down, 0) match {
-    None -> Point(x: 0.0, y: 0.0, z: 0.0)
+    None    -> Point(x: 0.0, y: 0.0, z: 0.0)
     Some(p) -> p
   }
   assert first.x == 0.1
@@ -105,19 +111,17 @@ fn voxel_downsample_groups_by_cell() {
 @test
 fn voxel_downsample_drops_points_without_a_cell() {
   good = Point(x: 0.5, y: 0.5, z: 0.5)
-  edges = [
-    Point(x: -2147483648.0, y: 0.5, z: 0.5),
-    good,
-    Point(x: 2147483647.0, y: 0.5, z: 0.5),
-  ]
+  edges = [Point(x: -2147483648.0, y: 0.5, z: 0.5), good, Point(x: 2147483647.0, y: 0.5, z: 0.5)]
   infinity = 1.0 / 0.0
   [-2147483649.0, 2147483648.0, infinity, -infinity, infinity - infinity].each(|bad| {
-    pts = Array.from_list([
-      Point(x: bad, y: 0.5, z: 0.5),
-      Point(x: 0.5, y: bad, z: 0.5),
-      Point(x: 0.5, y: 0.5, z: bad),
-      ..edges
-    ])
+    pts = Array.from_list(
+      [
+        Point(x: bad, y: 0.5, z: 0.5),
+        Point(x: 0.5, y: bad, z: 0.5),
+        Point(x: 0.5, y: 0.5, z: bad),
+        ..edges,
+      ],
+    )
     assert voxel_downsample(pts, 1.0) == Array.from_list(edges)
   })
 }
@@ -139,23 +143,23 @@ fn dense_grid_ignores_points_outside() {
   good = Point(x: 0.5, y: 0.5, z: 0.5)
   infinity = 1.0 / 0.0
   [-0.5, 2.0, 3000000000.0, infinity, -infinity, infinity - infinity].each(|bad| {
-    pts = Array.from_list([
-      good,
-      Point(x: bad, y: 0.5, z: 0.5),
-      Point(x: 0.5, y: bad, z: 0.5),
-      Point(x: 0.5, y: 0.5, z: bad),
-    ])
+    pts = Array.from_list(
+      [
+        good,
+        Point(x: bad, y: 0.5, z: 0.5),
+        Point(x: 0.5, y: bad, z: 0.5),
+        Point(x: 0.5, y: 0.5, z: bad),
+      ],
+    )
     assert voxel_grid_downsample(pts, origin, 2, 2, 2, 1.0) == Array.from_list([good])
   })
 }
 
 @test
 fn nearest_neighbor_finds_closest() {
-  pts = Array.from_list([
-    Point(x: 0.0, y: 0.0, z: 0.0),
-    Point(x: 1.0, y: 0.0, z: 0.0),
-    Point(x: 5.0, y: 5.0, z: 5.0),
-  ])
+  pts = Array.from_list(
+    [Point(x: 0.0, y: 0.0, z: 0.0), Point(x: 1.0, y: 0.0, z: 0.0), Point(x: 5.0, y: 5.0, z: 5.0)],
+  )
   nearest_neighbor(pts, Point(x: 0.9, y: 0.0, z: 0.0)) match {
     None -> assert False
     Some(pair) -> {
