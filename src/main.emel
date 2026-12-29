@@ -7,7 +7,7 @@ import Lib.{Point, bounds, range_filter, voxel_downsample, voxel_grid_downsample
 
 fn main() {
   args <- Args
-  with Process {
+  with Process() {
     clock <- Clock
     n = (args.get(0) |> Option.or("200000") |> Int.parse) escape { ParseError(..) -> 200000 }
     seed = (args.get(1) |> Option.or("12345") |> Int.parse) escape { ParseError(..) -> 12345 }
