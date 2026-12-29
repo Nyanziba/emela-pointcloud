@@ -41,7 +41,7 @@ import Std.Process.{Process}
 import PointCloud.{Kernels, NativeKernels, Point, voxel_grid_downsample}
 
 fn main() {
-  with Process {
+  with Process() {
     clock <- Clock
     with NativeKernels {
       kernels <- Kernels
