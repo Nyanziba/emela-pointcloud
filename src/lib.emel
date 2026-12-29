@@ -150,37 +150,41 @@ pub fn voxel_downsample(points: Array[Point], voxel_size: Float) -> Array[Point]
   } else {
     inv = 1.0 / voxel_size
     voxels = Array.to_list(points) |> List.filter_map(|p| voxel_of(p, inv)) |> Array.from_list
-    sorted = Array.sort_by(voxels, cmp_voxel)
-    init = VoxelAcc(done: [], has: False, ix: 0, iy: 0, iz: 0, sx: 0.0, sy: 0.0, sz: 0.0, count: 0)
-    acc = Array.fold(sorted, init, |a, v| {
-      if a.has && a.ix == v.ix && a.iy == v.iy && a.iz == v.iz {
-        VoxelAcc(
-          done: a.done,
-          has: True,
-          ix: a.ix,
-          iy: a.iy,
-          iz: a.iz,
-          sx: a.sx + v.x,
-          sy: a.sy + v.y,
-          sz: a.sz + v.z,
-          count: a.count + 1,
-        )
-      } else {
-        VoxelAcc(
-          done: finish_voxel(a),
-          has: True,
-          ix: v.ix,
-          iy: v.iy,
-          iz: v.iz,
-          sx: v.x,
-          sy: v.y,
-          sz: v.z,
-          count: 1,
-        )
-      }
-    })
-    Array.from_list(List.reverse(finish_voxel(acc)))
+    sorted_centroids(voxels)
   }
+}
+
+fn sorted_centroids(voxels: Array[Voxel]) -> Array[Point] {
+  sorted = Array.sort_by(voxels, cmp_voxel)
+  init = VoxelAcc(done: [], has: False, ix: 0, iy: 0, iz: 0, sx: 0.0, sy: 0.0, sz: 0.0, count: 0)
+  acc = Array.fold(sorted, init, |a, v| {
+    if a.has && a.ix == v.ix && a.iy == v.iy && a.iz == v.iz {
+      VoxelAcc(
+        done: a.done,
+        has: True,
+        ix: a.ix,
+        iy: a.iy,
+        iz: a.iz,
+        sx: a.sx + v.x,
+        sy: a.sy + v.y,
+        sz: a.sz + v.z,
+        count: a.count + 1,
+      )
+    } else {
+      VoxelAcc(
+        done: finish_voxel(a),
+        has: True,
+        ix: v.ix,
+        iy: v.iy,
+        iz: v.iz,
+        sx: v.x,
+        sy: v.y,
+        sz: v.z,
+        count: 1,
+      )
+    }
+  })
+  Array.from_list(List.reverse(finish_voxel(acc)))
 }
 
 ## Brute-force nearest neighbour; returns (index, squared distance).
@@ -239,6 +243,13 @@ pub fn checksum(points: Array[Point]) -> Float {
 
 # The cell of `p` in the order (ix, iy, iz), or -1 outside of the grid.
 fn grid_index(p: Point, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Int {
+  grid_voxel(p, origin, vs, nx, ny, nz) match {
+    Some(v) -> (v.ix * ny + v.iy) * nz + v.iz
+    None    -> -1
+  }
+}
+
+fn grid_voxel(p: Point, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> Option[Voxel] {
   x = (p.x - origin.x) / vs
   y = (p.y - origin.y) / vs
   z = (p.z - origin.z) / vs
@@ -250,9 +261,9 @@ fn grid_index(p: Point, origin: Point, vs: Float, nx: Int, ny: Int, nz: Int) -> 
     && z >= 0.0
     && z < Float.from_int(nz)
   if inside {
-    (Float.floor(x) * ny + Float.floor(y)) * nz + Float.floor(z)
+    Some(Voxel(ix: Float.floor(x), iy: Float.floor(y), iz: Float.floor(z), x: p.x, y: p.y, z: p.z))
   } else {
-    -1
+    None
   }
 }
 
@@ -323,7 +334,13 @@ fn emit_grid(
   }
 }
 
-## Bounded dense voxel grid: O(n + cells).  The grid covers
+# Budget at most eight cells per point. Divide before multiplying any dimensions.
+fn use_dense_grid(n: Int, nx: Int, ny: Int, nz: Int) -> Bool {
+  limit = if n > 2147483647 / 8 { 2147483647 } else { n * 8 }
+  nx <= limit / ny / nz
+}
+
+## Bounded voxel grid: O(n + cells) when dense, O(n log n) when sorting. The grid covers
 ## [origin, origin + (nx,ny,nz)*voxel_size) and ignores points outside it.
 ## Emits centroids in (ix, iy, iz) order.
 pub fn voxel_grid_downsample(
@@ -336,6 +353,11 @@ pub fn voxel_grid_downsample(
 ) -> Array[Point] {
   if voxel_size <= 0.0 || nx <= 0 || ny <= 0 || nz <= 0 {
     Array.repeat(Point(x: 0.0, y: 0.0, z: 0.0), 0)
+  } else if !use_dense_grid(Array.size(points), nx, ny, nz) {
+    Array.to_list(points)
+      |> List.filter_map(|p| grid_voxel(p, origin, voxel_size, nx, ny, nz))
+      |> Array.from_list
+      |> sorted_centroids
   } else {
     cells = nx * ny * nz
     inside = Array.to_list(points)
@@ -365,7 +387,7 @@ pub effect Kernels {
   ## Generate n deterministic points and return them packed as double x,y,z.
   fn make_cloud(n: Int, seed: Int) -> Bytes
 
-  ## Keep points inside [lo, hi]^3, then run a dense voxel grid with the given
+  ## Keep points inside [lo, hi]^3, then run a bounded voxel grid with the given
   ## origin and nx*ny*nz cells. Returns centroids packed as double x,y,z in
   ## (ix, iy, iz) order.
   fn voxel_grid(

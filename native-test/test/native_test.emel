@@ -41,3 +41,21 @@ fn a_point_that_is_not_a_number_is_dropped() {
     })
   }
 }
+
+@test
+fn grids_near_the_int_limit() {
+  with NativeKernels {
+    kernels <- Kernels
+    cloud = kernels.make_cloud(2000, SEED)
+    down = |n| kernels.voxel_grid(cloud, -4.0, 4.0, -4.0, n, n, n, 1.0)
+    expected = down(9)
+    assert Bytes.size(expected) > 0
+    lo = Point(x: -4.0, y: -4.0, z: -4.0)
+    hi = Point(x: 4.0, y: 4.0, z: 4.0)
+    points = unpack(cloud) |> PointCloud.range_filter(lo, hi)
+    assert PointCloud.voxel_grid_downsample(points, lo, 4194304, 4194304, 4194304, 1.0)
+      == unpack(expected)
+    assert down(4194304) == expected
+    assert down(100) == expected
+  }
+}

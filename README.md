@@ -19,7 +19,7 @@ imported as `Lib`.)
 - `range_filter(points, lo, hi) -> Array[Point]`
 - `radius_filter(points, center, radius2) -> Array[Point]`
 - `voxel_downsample(points, voxel_size) -> Array[Point]` — sort by voxel key, then average each cell
-- `voxel_grid_downsample(points, origin, nx, ny, nz, voxel_size) -> Array[Point]` — bounded dense grid, O(n + cells)
+- `voxel_grid_downsample(points, origin, nx, ny, nz, voxel_size) -> Array[Point]` — bounded grid, O(n + cells) for dense grids or O(n log n) by sorting
 - `nearest_neighbor(points, q) -> Option[(Int, Float)]` — brute force (reference)
 - `make_cloud(n, seed) -> Array[Point]` — deterministic synthetic cloud
 - `checksum(points) -> Float`
@@ -32,7 +32,7 @@ Packed layout: `n` points, each little-endian IEEE-754 double `x, y, z` (AoS,
 
 - `make_cloud(n, seed) -> Bytes`
 - `voxel_grid(pts, lo, hi, origin, nx, ny, nz, voxel) -> Bytes` — clip to
-  `[lo, hi]^3`, then dense voxel grid; centroids in `(ix, iy, iz)` order
+  `[lo, hi]^3`, then bounded voxel grid; centroids in `(ix, iy, iz)` order
 
 ```emela
 import Std.Bytes.{Bytes}
@@ -70,12 +70,17 @@ allow = ["github.com/nyanziba/emela-pointcloud"]
 `allow` is required by Emela for dependencies that declare `@external`.
 `emela pome add --allow-external <src>` adds it automatically.
 
+Both bounded implementations sort points by cell when the cell count exceeds
+eight times the input point count or the signed 32-bit limit. This keeps
+workspace proportional to the input size. Both preserve the input order
+within each cell when summing coordinates. C also sorts if dense allocation fails.
+
 ## Build and test
 
 ```sh
 emela check .
-emela test . --reporter plain                  # pure reference tests (11)
-emela test native-test --reporter plain        # the C kernels against them (2)
+emela test . --reporter plain                  # pure reference tests (12)
+emela test native-test --reporter plain        # the C kernels against them (3)
 emela build . --target native
 ./target/emela/native/main 200000 12345 0.25   # benchmark: points, seed, voxel size
 ```
