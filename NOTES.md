@@ -45,7 +45,7 @@
 
 ## 実装：純 Emela の点群カーネル
 
-`Pome.toml`、`src/lib.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`（`@test` 11 件）、`ref.cpp`（C++ 参照実装）。
+`Pome.toml`、`src/lib.emel`（ライブラリ）、`src/main.emel`（ベンチ）、`test/point_cloud_test.emel`、`test/grid_size_test.emel`、`ref.cpp`（C++ 参照実装）。
 
 ### API（`PointCloud` モジュール）
 
@@ -56,7 +56,7 @@
 - `range_filter(points, lo, hi) -> Array[Point]` … 軸平行ボックス（両端含む）
 - `radius_filter(points, center, r2) -> Array[Point]`
 - `voxel_downsample(points, voxel_size) -> Array[Point]` … voxel キーでソートしてグループ化、重心を返す（汎用・無制限）
-- `voxel_grid_downsample(points, origin, nx, ny, nz, voxel_size) -> Array[Point]` … 有界の密グリッド。O(n + cells)。1 点ごとに `Array.set` で配列を更新
+- `voxel_grid_downsample(points, origin, nx, ny, nz, voxel_size) -> Array[Point]` … 有界グリッド。マスの数が入力点数の 8 倍または Int の上限を超えると、マス順に安定ソートして集計する（O(n log n)）。それ以外は密グリッドを使う（O(n + cells)）
 - `nearest_neighbor(points, q) -> Option[(Int, Float)]` … 総当たり（テスト用の基準実装）
 - `make_cloud(n, seed) -> Array[Point]` … 決定論的な合成点群（LCG、Int の 32bit 巻き戻し）
 - `checksum(points) -> Float`
@@ -128,7 +128,7 @@ taskset -c 2 ./target/emela/native/main 200000 12345 0.25
 `src/pc_kernel.c` を追加し、Emela から `@external(c, "./pc_kernel.c", ...)` で呼ぶ形にした。
 
 - `pc_make_cloud(n, seed) -> Bytes` … 同じ LCG で点群を作り、double x,y,z の AoS（24 B/点）で返す
-- `pc_voxel_grid(pts: Bytes, lo, hi, origin, nx, ny, nz, voxel) -> Bytes` … 範囲切り出し＋密グリッド voxel を C で実行し、重心を同じ double AoS で返す
+- `pc_voxel_grid(pts: Bytes, lo, hi, origin, nx, ny, nz, voxel) -> Bytes` … 範囲切り出しと有界グリッドの集計を C で実行（純 Emela と同じ上限を使い、密グリッドの確保に失敗したときもソートする）し、重心を同じ double AoS で返す
 - Emela 側は「フレームの流れ・型・エフェクト」を持ち、内側の重いループだけ C に任せる。Emela コンパイル時にはこの C ファイルも一緒に `cc` でコンパイル・リンクされる
 - 境界の `Bytes` 引数は **借用（コピーなし）**。返り値の `Bytes` はランタイムが **1 回コピー**して C 側のバッファを解放する
 - 出力点数は純 Emela 版と完全一致（200k: 31,362 / 1M: 32,771）

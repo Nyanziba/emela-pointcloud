@@ -1,0 +1,17 @@
+import Std.Array.{Array}
+import Lib.{Point, voxel_grid_downsample}
+
+@test
+fn grids_near_the_int_limit() {
+  origin = Point(x: -1.0, y: 2.0, z: 3.0)
+  a = Point(x: -0.25, y: 2.0, z: 3.0)
+  b = Point(x: -1.0, y: 2.5, z: 3.0)
+  c = Point(x: -1.0, y: 2.0, z: 3.25)
+  outside = Point(x: -1.5, y: 2.0, z: 3.0)
+  points = Array.from_list([a, b, c, outside, origin])
+  down = |n| voxel_grid_downsample(points, origin, n, n, n, 0.5)
+  expected = Array.from_list([Point(x: -1.0, y: 2.0, z: 3.125), b, a])
+  assert down(2) == expected
+  assert down(65536) == expected
+  assert down(100) == expected
+}
