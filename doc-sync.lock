@@ -7,7 +7,7 @@ docs/pure-and-native.md	2 つを比べるテスト	native-test/Pome.toml	target	
 docs/pure-and-native.md	2 つを比べるテスト	native-test/src/lib.emel	-	25:43e9f3c522dde26347b03b
 docs/pure-and-native.md	2 つを比べるテスト	native-test/test/native_test.emel	-	57:5d35a8e79004bd0101e523
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	NativeKernels	8:b382eaa2f462e48a361748
-docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	acc_count	19:da02695594585ee6b32c1b
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	acc_float	20:dd3dae3949390b294a9950
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	c_make_cloud	2:41036bd8fb1df39cce4dfd
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
@@ -20,9 +20,9 @@ docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	make_cloud	5:37c
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	next_coord	5:82ec87f071fda2cf70315b
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	next_point	6:7cd8b07014a1f29a82ddea
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	sorted_centroids	32:becb108c2990cbfb198912
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	sorted_centroids	42:becb106012716cb57816e0
 docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	use_dense_grid	5:021e1b46c378cf169b5f60
-docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	voxel_grid_downsample	30:b1730c1be13b7901e3d122
+docs/pure-and-native.md	2 つを比べるテスト	src/lib.emel	voxel_grid_downsample	28:b1730c2bc9552dc4060669
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	compare_cells	8:d6c15a424d9f42267e5f91
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	lcg_next	3:3bcec178d179752645ebba
 docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
@@ -32,7 +32,7 @@ docs/pure-and-native.md	2 つを比べるテスト	src/pc_kernel.c	sorted_centro
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	-	-	4bc2b9fb5fc080bf
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	native-test/test/native_test.emel	-	57:5d35a8e79004bd0101e523
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	ref.cpp	-	123:cbe50a582d4f7dc2bfb575
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_count	19:da02695594585ee6b32c1b
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_count	11:25e1cc4c7cd1c20f3c9a34
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	acc_float	20:dd3dae3949390b294a9950
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	checksum	4:c94a92bab9588fb304aef2
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	emit_grid	25:b7485e19f2cf491aea0dbb
@@ -44,10 +44,10 @@ docs/pure-and-native.md	同じ結果になることを、何が確かめてい�
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	next_coord	5:82ec87f071fda2cf70315b
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	next_point	6:7cd8b07014a1f29a82ddea
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	sorted_centroids	32:becb108c2990cbfb198912
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	sorted_centroids	42:becb106012716cb57816e0
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	use_dense_grid	5:021e1b46c378cf169b5f60
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	voxel_grid_downsample	30:b1730c1be13b7901e3d122
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/main.emel	main	47:72879bf52b185aea92a26c
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/lib.emel	voxel_grid_downsample	28:b1730c2bc9552dc4060669
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/main.emel	main	43:72879b5a4c857b723bae01
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	compare_cells	8:d6c15a424d9f42267e5f91
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	lcg_next	3:3bcec178d179752645ebba
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	next_coord	6:0e7d6db2cec5517e3a8e5d
@@ -55,7 +55,7 @@ docs/pure-and-native.md	同じ結果になることを、何が確かめてい�
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	pc_voxel_grid	62:e5e1ea30461075a0d63a1a
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	src/pc_kernel.c	sorted_centroids	20:e18a66e3327e3425097729
 docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/grid_size_test.emel	-	16:f07031d4b7360672bf5d93
-docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	181:f0703115c9e47934e24f63
+docs/pure-and-native.md	同じ結果になることを、何が確かめているか	test/point_cloud_test.emel	-	177:f07031052cf0ca4c965880
 docs/pure-and-native.md	点群の渡り方	-	-	5db684dac5427ca6
 docs/pure-and-native.md	点群の渡り方	Pome.toml	emela	1:dbc7521c1011088aae1799
 docs/pure-and-native.md	点群の渡り方	native-test/src/lib.emel	unpack	8:6dd8d1ff08514043ced6d6
@@ -65,9 +65,9 @@ docs/pure-and-native.md	点群の渡り方	src/lib.emel	c_voxel_grid	11:e2670801
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	grid_index	7:5c22faf0c4d05ca14e25fa
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	grid_voxel	17:a41d7cfb8288fa046f44e2
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	点群の渡り方	src/lib.emel	sorted_centroids	32:becb108c2990cbfb198912
+docs/pure-and-native.md	点群の渡り方	src/lib.emel	sorted_centroids	42:becb106012716cb57816e0
 docs/pure-and-native.md	点群の渡り方	src/lib.emel	use_dense_grid	5:021e1b46c378cf169b5f60
-docs/pure-and-native.md	点群の渡り方	src/lib.emel	voxel_grid_downsample	30:b1730c1be13b7901e3d122
+docs/pure-and-native.md	点群の渡り方	src/lib.emel	voxel_grid_downsample	28:b1730c2bc9552dc4060669
 docs/pure-and-native.md	点群の渡り方	src/pc_kernel.c	pc_voxel_grid	62:e5e1ea30461075a0d63a1a
 docs/pure-and-native.md	純 Emela の実装と C の実装	-	-	1539c22947bc387e
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	Kernels	17:6be85e7b991f1df872b30f
@@ -77,9 +77,9 @@ docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	c_make_c
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	c_voxel_grid	11:e26708015908a3cd081308
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	make_cloud	5:37c4114b30588993169cc3
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	sorted_centroids	32:becb108c2990cbfb198912
+docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	sorted_centroids	42:becb106012716cb57816e0
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	use_dense_grid	5:021e1b46c378cf169b5f60
-docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	voxel_grid_downsample	30:b1730c1be13b7901e3d122
+docs/pure-and-native.md	純 Emela の実装と C の実装	src/lib.emel	voxel_grid_downsample	28:b1730c2bc9552dc4060669
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	compare_cells	8:d6c15a424d9f42267e5f91
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	pc_make_cloud	15:c4c9407e4d69d62e8e6b50
 docs/pure-and-native.md	純 Emela の実装と C の実装	src/pc_kernel.c	pc_voxel_grid	62:e5e1ea30461075a0d63a1a
@@ -90,9 +90,9 @@ docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	grid_voxe
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	has_floor	4:e5b0e7b793766802636674
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	in_box	3:3741e1356b78646bbfe1fa
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	range_filter	4:822cee0d1f2b7393b801ce
-docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	sorted_centroids	32:becb108c2990cbfb198912
+docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	sorted_centroids	42:becb106012716cb57816e0
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	use_dense_grid	5:021e1b46c378cf169b5f60
 docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_downsample	12:a9355773ad75fe824c827b
-docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_grid_downsample	30:b1730c1be13b7901e3d122
-docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_of	11:ed7ab640293093a1f200ca
+docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_grid_downsample	28:b1730c2bc9552dc4060669
+docs/pure-and-native.md	結果がそろわない使い方	src/lib.emel	voxel_of	13:ed7ab654d7028a6b4f5ea6
 docs/pure-and-native.md	結果がそろわない使い方	src/pc_kernel.c	pc_voxel_grid	62:e5e1ea30461075a0d63a1a

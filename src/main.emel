@@ -3,18 +3,7 @@ import Std.Clock.{Clock}
 import Std.Instant
 import Std.Process.{Process, Args}
 import Std.Bytes.{Bytes}
-import Lib.{
-  Point,
-  bounds,
-  range_filter,
-  voxel_downsample,
-  voxel_grid_downsample,
-  nearest_neighbor,
-  make_cloud,
-  checksum,
-  Kernels,
-  NativeKernels,
-}
+import Lib.{Point, bounds, range_filter, voxel_downsample, voxel_grid_downsample, nearest_neighbor, make_cloud, checksum, Kernels, NativeKernels}
 
 fn main() {
   args <- Args
@@ -41,12 +30,8 @@ fn main() {
     q = Point(x: 0.123, y: -0.456, z: 0.789)
     nn = nearest_neighbor(cloud, q)
     t5 = Instant.to_unix_milliseconds(clock.now())
-    dbg(
-      "points=#{n} cropped=#{Array.size(cropped)} down=#{Array.size(down)} grid=#{Array.size(grid)}",
-    )
-    dbg(
-      "make_ms=#{t1 - t0} crop_ms=#{t2 - t1} voxel_ms=#{t3 - t2} grid_ms=#{t4 - t3} nn_ms=#{t5 - t4} total_ms=#{t5 - t0}",
-    )
+    dbg("points=#{n} cropped=#{Array.size(cropped)} down=#{Array.size(down)} grid=#{Array.size(grid)}")
+    dbg("make_ms=#{t1 - t0} crop_ms=#{t2 - t1} voxel_ms=#{t3 - t2} grid_ms=#{t4 - t3} nn_ms=#{t5 - t4} total_ms=#{t5 - t0}")
     dbg("down_checksum=#{Float.to_string(checksum(down))}")
     dbg("grid_checksum=#{Float.to_string(checksum(grid))}")
     _ = dbg(nn)
