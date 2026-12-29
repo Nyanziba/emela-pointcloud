@@ -61,7 +61,7 @@ available everywhere, so tests and JS builds can keep using the pure versions.
 
 ```toml
 [dependencies]
-"github.com/nyanziba/emela-pointcloud" = "v0.1.3"
+"github.com/nyanziba/emela-pointcloud" = "v0.1.4"
 
 [external]
 allow = ["github.com/nyanziba/emela-pointcloud"]

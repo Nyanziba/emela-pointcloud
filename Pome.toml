@@ -1,6 +1,6 @@
 [pome]
 name = "github.com/nyanziba/emela-pointcloud"
-version = "0.1.3"
+version = "0.1.4"
 emela = "0.29.3"
 module = "PointCloud"
 
